@@ -1,0 +1,16 @@
+fileFormatVersion: 2
+guid: 26f56e1ab530c8247961d178417e26a7
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - rabbitPrefab: {fileID: 4241198500544421054, guid: 0350daa664684b148981d51fd6137df3, type: 3}
+  - heartPrefab: {fileID: 1476010007087247271, guid: a5dacc9cef60a5f41819f5a43baddca8, type: 3}
+  - dronePrefab: {fileID: 4780302413655892530, guid: 5d32551f809828f4c91287a27ca59f0f, type: 3}
+  - scarecrowPrefab: {fileID: 4435901354655176802, guid: b8b81a9263708a94ca335030eb93aa46, type: 3}
+  - moneyText: {instanceID: 0}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
