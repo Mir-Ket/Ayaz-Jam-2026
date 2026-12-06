@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 public class DroneAI : MonoBehaviour
@@ -5,7 +6,7 @@ public class DroneAI : MonoBehaviour
     public float flyHeight = 3f;
     public float moveSpeed = 5f;
     public float attackRange = 5f;
-    public float damage = 2f;
+    public float damage = 3f;
     public float attackInterval = 0.5f;
 
     private Vector3 wanderTarget;

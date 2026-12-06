@@ -2,11 +2,19 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 [RequireComponent(typeof(NavMeshAgent))]
 public class RabbitAI : MonoBehaviour
 {
     public static List<RabbitAI> AllRabbits = new List<RabbitAI>();
+
+    // S tuşu ile kontrol edilen global 2x modu
+    public static bool isDoubleSpeed = false;
+    public static float SpeedMultiplier => isDoubleSpeed ? 2f : 1f;
+    private static int lastToggleFrame = -1;
 
     public enum State { Wandering, SeekingMate, Mating }
     public State currentState = State.Wandering;
@@ -30,7 +38,7 @@ public class RabbitAI : MonoBehaviour
     {
         adultScale = transform.localScale;
         agent = GetComponent<NavMeshAgent>();
-        agent.speed = moveSpeed;
+        agent.speed = moveSpeed * SpeedMultiplier;
     }
 
     private void OnEnable() => AllRabbits.Add(this);
@@ -60,7 +68,8 @@ public class RabbitAI : MonoBehaviour
 
         while (elapsed < growDuration)
         {
-            elapsed += Time.deltaTime;
+            // 2x modunda yavrular 2 kat hızlı büyür (10 sn -> 5 sn)
+            elapsed += Time.deltaTime * SpeedMultiplier;
             transform.localScale = Vector3.Lerp(startScale, adultScale, elapsed / growDuration);
             yield return null;
         }
@@ -71,10 +80,15 @@ public class RabbitAI : MonoBehaviour
 
     private void Update()
     {
+        CheckSpeedToggleInput();
+
         if (!agent.isOnNavMesh) return;
 
+        // Tavşan hızını 2x moduna göre anlık güncelle
+        agent.speed = moveSpeed * SpeedMultiplier;
+
         if (cooldownTimer > 0f)
-            cooldownTimer -= Time.deltaTime;
+            cooldownTimer -= Time.deltaTime * SpeedMultiplier;
 
         if (currentState == State.Mating)
             return;
@@ -112,6 +126,27 @@ public class RabbitAI : MonoBehaviour
                 PickNewWanderTarget();
             }
         }
+    }
+
+    private void CheckSpeedToggleInput()
+    {
+        if (Time.frameCount == lastToggleFrame) return;
+
+        if (IsSpeedKeyPressed())
+        {
+            lastToggleFrame = Time.frameCount;
+            isDoubleSpeed = !isDoubleSpeed;
+            Debug.Log($"2x Üreme Modu: {(isDoubleSpeed ? "AÇIK (2x)" : "KAPALI (1x)")}");
+        }
+    }
+
+    private bool IsSpeedKeyPressed()
+    {
+#if ENABLE_INPUT_SYSTEM
+        return Keyboard.current != null && Keyboard.current.sKey.wasPressedThisFrame;
+#else
+        return Input.GetKeyDown(KeyCode.S);
+#endif
     }
 
     public bool CanMate()

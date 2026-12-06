@@ -1,5 +1,5 @@
 using UnityEngine;
-using TMPro; // UI için TextMeshPro (kullanmıyorsan bu satırı ve moneyText kısımlarını silebilirsin)
+using TMPro;
 
 public class GameManager : MonoBehaviour
 {
@@ -13,6 +13,7 @@ public class GameManager : MonoBehaviour
     public GameObject heartPrefab;
     public GameObject dronePrefab;
     public GameObject scarecrowPrefab;
+    public GameObject Compressor; // Prefab veya sahnedeki kapalı obje verebilirsin
 
     [Header("Ekonomi ve İstatistikler")]
     public int money = 0;
@@ -32,6 +33,14 @@ public class GameManager : MonoBehaviour
 
     [Header("UI (Opsiyonel)")]
     public TextMeshProUGUI moneyText;
+    public TextMeshProUGUI clickPowerText;
+    public TextMeshProUGUI compresorText;
+    public TextMeshProUGUI DroneCostText;
+    public TextMeshProUGUI scareCrowCostText;
+    public TextMeshProUGUI compressorCostText; 
+    public TextMeshProUGUI clickUpgradeCostText; 
+
+    private GameObject spawnedCompressor;
 
     private void Awake()
     {
@@ -41,7 +50,9 @@ public class GameManager : MonoBehaviour
 
     public void AddMoney(int amount)
     {
+
         money += amount;
+
         UpdateUI();
     }
 
@@ -55,20 +66,63 @@ public class GameManager : MonoBehaviour
         UpdateUI();
     }
 
-    // 2. Yükseltme: Kompresör (5 güç, tıklamadan çalışır)
+    // 2. Yükseltme: Kompresör (İlk alımda spawn eder, sonrakilerde +3 güç ekler)
     public void BuyCompressor()
     {
-        if (hasCompressor || money < compressorCost) return;
+        if (money < compressorCost) return;
         money -= compressorCost;
-        hasCompressor = true;
-        isCompressorActive = true;
+
+        if (!hasCompressor)
+        {
+            hasCompressor = true;
+            isCompressorActive = true;
+            SpawnOrActivateCompressor();
+        }
+        else
+        {
+            compressorPower += 3f;
+            isCompressorActive = true;
+            if (spawnedCompressor != null)
+                spawnedCompressor.SetActive(true);
+        }
+
+        compressorCost = Mathf.RoundToInt(compressorCost * 1.6f);
         UpdateUI();
+    }
+
+    private void SpawnOrActivateCompressor()
+    {
+        if (Compressor == null)
+        {
+            Debug.LogWarning("GameManager'da Compressor prefabı atanmamış!");
+            return;
+        }
+
+        // Eğer Inspector'a sahnedeki bir objeyi verdiysen onu aç, prefab verdiysen spawn et
+        if (Compressor.scene.IsValid())
+        {
+            spawnedCompressor = Compressor;
+            spawnedCompressor.SetActive(true);
+        }
+        else
+        {
+            spawnedCompressor = Instantiate(Compressor, new Vector3(0f, 1.5f, 0f), Quaternion.identity);
+        }
+
+        // Prefabın üstünde CompressorFollower yoksa otomatik ekle
+        if (spawnedCompressor.GetComponent<CompressorFollower>() == null)
+        {
+            spawnedCompressor.AddComponent<CompressorFollower>();
+        }
     }
 
     public void ToggleCompressor()
     {
         if (!hasCompressor) return;
+
         isCompressorActive = !isCompressorActive;
+        if (spawnedCompressor != null)
+            spawnedCompressor.SetActive(isCompressorActive);
     }
 
     // 3. Yükseltme: Dron (2 güç, rastgele gezer)
@@ -104,7 +158,23 @@ public class GameManager : MonoBehaviour
 
     private void UpdateUI()
     {
+
         if (moneyText != null)
-            moneyText.text = $"Para: {money} TL";
+            moneyText.text = $"Money: {money}";
+
+        if (clickPowerText != null)
+            clickPowerText.text = $"Power: {clickPower}";
+
+        if (compresorText != null)
+            compresorText.text = $"Power: {compressorPower}";
+    
+            moneyText.text = $"Money {money}";
+            clickPowerText.text = $"Power: {clickPower} ";
+            compresorText.text = $"Power: {compressorPower} ";
+            DroneCostText.text= $"Cost: {droneCost} ";
+            scareCrowCostText.text= $"Cost: {scarecrowCost} ";
+            compressorCostText.text = $"Cost: {compressorCost} ";
+            clickUpgradeCostText.text = $"Cost: {clickUpgradeCost} ";
+
     }
 }

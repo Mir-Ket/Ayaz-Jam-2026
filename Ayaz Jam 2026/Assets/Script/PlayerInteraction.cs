@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerInteraction : MonoBehaviour
 {
@@ -19,7 +20,14 @@ public class PlayerInteraction : MonoBehaviour
 
     private void Update()
     {
-        if (cam == null || GameManager.Instance == null) return;
+        if (Input.GetKeyDown(KeyCode.C))
+        {
+            GameManager.Instance.AddMoney(1000);
+        }
+        if (Input.GetKeyDown(KeyCode.R))
+        {
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
 
         if (Input.GetKeyDown(KeyCode.Q))
         {

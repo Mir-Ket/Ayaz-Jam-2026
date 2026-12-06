@@ -127,7 +127,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 133e4c801caaa204bb7736f749adf416, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Scarecrow
-  repelRadius: 5
+  repelRadius: 3
 --- !u!208 &7484790688613651840
 NavMeshObstacle:
   m_ObjectHideFlags: 0
